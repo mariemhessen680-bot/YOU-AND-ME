@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7d7e8">
+<title>YOU & ME</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--pink:#f4a8cb;
+--pink2:#ffe4f0;
+--purple:#9b7bd3;
+--purple2:#eee7ff;
+--ink:#493b5c;
+--muted:#8d8198;
+--shadow:0 12px 35px #6c47751a;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+background:linear-gradient(135deg,#fff1f7,#f2edff);
+color:var(--ink);
+min-height:100vh
+}
+button,input,textarea,select{font:inherit}
+button{
+border:0;cursor:pointer;border-radius:14px;padding:11px 16px;
+background:linear-gradient(120deg,var(--pink),var(--purple));
+color:white;font-weight:700
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:var(--purple2);color:var(--ink)}
+button.danger{background:#ffe1e1;color:#9d4141}
+input,textarea,select{
+width:100%;padding:12px 14px;border:1px solid #ead9ed;
+border-radius:13px;background:white;color:var(--ink);
+outline:none;margin:5px 0 12px
+}
+textarea{min-height:90px;resize:vertical}
+.hidden{display:none!important}
+.wrap{max-width:1050px;margin:auto;padding:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.brand{font-weight:900;letter-spacing:3px;font-size:25px;color:#986cb6}
+.brand span{color:#e68ab8}
+.card{
+background:#ffffffd9;border:1px solid white;border-radius:22px;
+padding:20px;box-shadow:var(--shadow);backdrop-filter:blur(10px)
+}
+.center{max-width:520px;margin:8vh auto}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.tile{
+min-height:125px;text-align:left;background:white;color:var(--ink);
+border:1px solid #f4ddec;box-shadow:var(--shadow);
+padding:18px;border-radius:20px
+}
+.tile b{display:block;font-size:17px;margin-top:10px}
+.emoji{font-size:27px}
+.section-head{
+display:flex;justify-content:space-between;align-items:center;
+gap:10px;margin:18px 0
+}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{
+width:42px;height:42px;border-radius:50%;object-fit:cover;
+background:var(--pink2);display:grid;place-items:center;
+font-weight:800;color:#9b6aa7;overflow:hidden
+}
+.chatbox{
+height:min(55vh,520px);overflow:auto;background:#fff8fc;
+border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px
+}
+.msg{
+max-width:82%;padding:10px 13px;border-radius:16px;
+background:#f0eaff;align-self:flex-start;overflow-wrap:anywhere
+}
+.msg.mine{background:#ffe1ef;align-self:flex-end}
+.msg img{max-width:100%;border-radius:12px;display:block}
+.msg small{display:block;color:#95889b;font-size:10px;margin-top:5px}
+.composer{display:flex;gap:8px;margin-top:10px;align-items:center}
+.composer input{flex:1}
+.list{display:grid;gap:10px}
+.item{
+background:white;border-radius:16px;padding:14px;
+border:1px solid #f2e4f0
+}
+.item h3{margin:0 0 6px}
+.item p{white-space:pre-wrap;margin:0}
+.notice{
+padding:12px;border-radius:13px;background:#fff3d9;
+color:#775d28;margin:12px 0;overflow-wrap:anywhere
+}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.spotify-player{width:100%;border:0;border-radius:14px;margin-top:10px}
+
+/* ARCADE */
+.game-panel{
+background:#fff8fc;border:1px solid #f3deed;
+border-radius:17px;padding:14px;margin:12px 0
+}
+.game-board{display:grid;gap:8px;margin:14px 0}
+.xo-board{grid-template-columns:repeat(3,minmax(65px,1fr));max-width:330px}
+.game-cell{
+min-height:76px;background:white;color:var(--ink);
+border:2px solid #f2d8eb;font-size:27px;border-radius:16px
+}
+.game-actions{display:flex;gap:8px;flex-wrap:wrap}
+.game-actions button{margin:3px}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.memory-card{height:65px;font-size:23px;background:#f1eaff;color:var(--ink)}
+.memory-card.revealed{background:#ffe1ef}
+.bubble-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bubble{border-radius:50%;aspect-ratio:1;background:#f4a8cb;color:white;font-size:17px;padding:5px}
+.score{font-weight:800}
+
+@media(max-width:600px){
+.wrap{padding:14px}
+.top{align-items:flex-start}
+.brand{font-size:21px}
+.composer{flex-wrap:wrap}
+.composer input{flex-basis:65%}
+.center{margin:5vh auto}
+.memory-card{height:58px}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header class="top">
+<div class="brand">YOU <span>&</span> ME ♡</div>
+<div class="row">
+<span id="status" class="muted small">Connecting…</span>
+<button id="logoutBtn" class="secondary hidden">Sign out</button>
+</div>
+</header>
+
+<section id="loading" class="card center">
+<h2>Opening our little space…</h2>
+<p class="muted">Please wait a moment.</p>
+</section>
+
+<section id="welcome" class="card center hidden">
+<h1>Welcome to YOU & ME ♡</h1>
+<p class="muted">A private little space for your memories, messages and moments.</p>
+<label>Your display name</label>
+<input id="nameInput" placeholder="Your name" maxlength="35">
+<div class="actions">
+<button id="startBtn">Enter</button>
+</div>
+<p class="muted small">No password screen. Your browser creates a private session for this device.</p>
+</section>
+
+<section id="connect" class="card center hidden">
+<h2>Connect your space ♡</h2>
+<p class="muted">Create a new shared chat, or enter an invite code from the other person.</p>
+<label>Your name</label>
+<input id="connectName" maxlength="35" placeholder="Your name">
+<div class="actions">
+<button id="createBtn">Create our space</button>
+</div>
+<hr style="border:0;border-top:1px solid #eee;margin:20px 0">
+<label>Invite code</label>
+<input id="inviteInput" maxlength="100" placeholder="Enter invite code">
+<div class="actions">
+<button id="joinBtn" class="secondary">Join with code</button>
+</div>
+<div id="inviteResult" class="notice hidden"></div>
+</section>
+
+<main id="home" class="hidden">
+<section class="card">
+<div class="row" style="justify-content:space-between;flex-wrap:wrap">
+<div>
+<h1 style="margin:0">Our little world ♡</h1>
+<p class="muted" style="margin:5px 0 0">Made of moments, messages and memories.</p>
+</div>
+<button class="secondary" id="profileBtn">Edit profile</button>
+</div>
+<div id="invitePanel" class="notice hidden"></div>
+</section>
+
+<div class="section-head"><h2>Explore</h2></div>
+
+<div class="grid">
+<button class="tile" data-page="memories">
+<span class="emoji">📸</span><b>Memories</b>
+<span class="muted">Little moments to keep</span>
+</button>
+<button class="tile" data-page="chat">
+<span class="emoji">💬</span><b>Chat</b>
+<span class="muted">Talk together</span>
+</button>
+<button class="tile" data-page="date">
+<span class="emoji">🗓️</span><b>Our Date</b>
+<span class="muted">Plan a special day</span>
+</button>
+<button class="tile" data-page="letters">
+<span class="emoji">💌</span><b>Love Letters</b>
+<span class="muted">Words to save</span>
+</button>
+<button class="tile" data-page="songs">
+<span class="emoji">🎵</span><b>Our Songs</b>
+<span class="muted">Songs that remind us</span>
+</button>
+<button class="tile" data-page="gallery">
+<span class="emoji">🖼️</span><b>Gallery</b>
+<span class="muted">Our favorite pictures</span>
+</button>
+<button class="tile" data-page="arcade">
+<span class="emoji">🎮</span><b>Arcade</b>
+<span class="muted">Play together online</span>
+</button>
+</div>
+</main>
+
+<section id="page" class="hidden">
+<div class="section-head">
+<button class="secondary" id="backBtn">← Home</button>
+<h2 id="pageTitle" style="margin:0">Chat</h2>
+<span></span>
+</div>
+<div id="pageBody" class="card"></div>
+</section>
+
+<section id="profileModal" class="card hidden"
+style="position:fixed;z-index:5;inset:10% 5%;max-width:500px;margin:auto;overflow:auto;box-shadow:0 0 0 100vmax #35243b66">
+<div class="section-head">
+<h2>Edit profile</h2>
+<button class="secondary" id="closeProfile">✕</button>
+</div>
+<label>Display name</label>
+<input id="profileName" maxlength="35">
+<label style="display:block;margin-top:12px">Profile picture</label>
+<input id="avatarFile" type="file" accept="image/*">
+<div class="actions">
+<button id="saveProfile">Save profile</button>
+</div>
+</section>
+
+</div>
+
+<script>
+    const SUPABASE_URL = "https://wytlzkiqcvdplujwyzyd.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_uEGuJ1z99_ILQFjE7ECQ_A_xYVdN_Pg";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+
+let user = null;
+let chatId = null;
+let profile = null;
+let messageChannel = null;
+let presenceChannel = null;
+let currentPage = null;
+
+let activeGameSession = null;
+let gameChannel = null;
+let gamePoll = null;
+let gameBusy = false;
+
+const pageNames = {
+  memories: "Memories",
+  chat: "Chat",
+  date: "Our Date",
+  letters: "Love Letters",
+  songs: "Our Songs",
+  gallery: "Gallery",
+  arcade: "Arcade"
+};
+
+const types = {
+  memories: "memory",
+  letters: "letter",
+  songs: "song",
+  gallery: "gallery"
+};
+
+function show(id) {
+  ["loading", "welcome", "connect", "home", "page"].forEach(x => {
+    $(x).classList.toggle("hidden", x !== id);
+  });
+}
+
+function status(text) {
+  $("status").textContent = text;
+}
+
+function safe(value = "") {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function isValidUUID(value) {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+async function resolveChatId() {
+  if (!user?.id) throw new Error("User session is missing.");
+
+  const { data: p, error } = await db
+    .from("chat_profiles")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  profile = p;
+
+  if (isValidUUID(p?.chat_id)) {
+    chatId = p.chat_id;
+    return chatId;
+  }
+
+  const { data: members, error: memberError } = await db
+    .from("chat_members")
+    .select("chat_id")
+    .eq("user_id", user.id);
+
+  if (memberError) throw memberError;
+
+  const valid = (members || []).filter(m => isValidUUID(m.chat_id));
+
+  if (!valid.length) {
+    chatId = null;
+    return null;
+  }
+
+  chatId = valid[0].chat_id;
+
+  const { error: updateError } = await db
+    .from("chat_profiles")
+    .update({ chat_id: chatId })
+    .eq("user_id", user.id);
+
+  if (updateError) throw updateError;
+
+  profile = { ...profile, chat_id: chatId };
+
+  return chatId;
+}
+
+async function requireChat() {
+  const id = await resolveChatId();
+
+  if (!isValidUUID(id)) {
+    alert("Your shared space is not connected yet.");
+    show("connect");
+    return false;
+  }
+
+  return true;
+}
+
+async function init() {
+  try {
+    const { data: { session }, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (session) {
+      user = session.user;
+      await enterApp();
+    } else {
+      const { data, error: signError } =
+        await db.auth.signInAnonymously();
+
+      if (signError) throw signError;
+
+      user = data.user;
+      show("welcome");
+      status("Ready");
+    }
+  } catch (e) {
+    show("welcome");
+    status("Connection issue");
+    alert("Could not connect: " + e.message);
+  }
+}
+
+async function saveProfileRecord(name, avatar) {
+  const { data: existing, error: readError } = await db
+    .from("chat_profiles")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (readError) throw readError;
+
+  const payload = {
+    user_id: user.id,
+    display_name: name,
+    avatar_url: avatar ?? existing?.avatar_url ?? null,
+    chat_id: chatId || existing?.chat_id || null,
+    updated_at: new Date().toISOString()
+  };
+
+  const { error } = await db
+    .from("chat_profiles")
+    .upsert(payload, { onConflict: "user_id" });
+
+  if (error) throw error;
+
+  profile = { ...existing, ...payload };
+}
+
+$("startBtn").onclick = async () => {
+  const name = $("nameInput").value.trim() || "Me";
+
+  try {
+    await saveProfileRecord(name, null);
+    $("connectName").value = name;
+    show("connect");
+  } catch (e) {
+    alert(e.message);
+  }
+};
+
+async function enterApp() {
+  status("Connecting…");
+  $("logoutBtn").classList.remove("hidden");
+
+  try {
+    const id = await resolveChatId();
+
+    $("connectName").value = profile?.display_name || "";
+
+    if (id) {
+      show("home");
+      startPresence();
+    } else {
+      show(profile ? "connect" : "welcome");
+    }
+  } catch (e) {
+    status("Connection issue");
+    alert("Connection error: " + e.message);
+    show("connect");
+  }
+}
+
+$("createBtn").onclick = async () => {
+  try {
+    const name = $("connectName").value.trim() || "Me";
+
+    await saveProfileRecord(name, profile?.avatar_url || null);
+
+    const { data: code, error } =
+      await db.rpc("create_chat_invite");
+
+    if (error) throw error;
+
+    const invite = typeof code === "string"
+      ? code
+      : (code?.code || code?.invite_code || "");
+
+    if (!invite) throw new Error("Invite code was not returned.");
+
+    const id = await resolveChatId();
+
+    if (!id) {
+      throw new Error("Chat membership was not found.");
+    }
+
+    $("invitePanel").textContent =
+      "Your invite code: " + invite +
+      " — Send this code to the other person.";
+
+    $("invitePanel").classList.remove("hidden");
+
+    show("home");
+    startPresence();
+
+  } catch (e) {
+    alert("Could not create space: " + e.message);
+  }
+};
+
+$("joinBtn").onclick = async () => {
+  try {
+    const name = $("connectName").value.trim() || "Me";
+    const invite = $("inviteInput").value.trim();
+
+    if (!invite) {
+      alert("Please enter an invite code.");
+      return;
+    }
+
+    await saveProfileRecord(name, profile?.avatar_url || null);
+
+    const { error } = await db.rpc("join_chat_by_code", {
+      invite_code: invite
+    });
+
+    if (error) throw error;
+
+    const id = await resolveChatId();
+
+    if (!id) throw new Error("Chat membership was not found.");
+
+    show("home");
+    startPresence();
+
+    alert("You joined the shared space ♡");
+
+  } catch (e) {
+    alert("Could not join: " + e.message);
+  }
+};
+
+function startPresence() {
+  if (!isValidUUID(chatId) || !user) return;
+
+  if (presenceChannel) {
+    db.removeChannel(presenceChannel);
+    presenceChannel = null;
+  }
+
+  presenceChannel = db.channel("presence-" + chatId, {
+    config: { presence: { key: user.id } }
+  });
+
+  presenceChannel
+    .on("presence", { event: "sync" }, () => {
+      const count = Object.keys(
+        presenceChannel.presenceState()
+      ).length;
+
+      status(count > 1 ? "Both online ♡" : "You're online");
+    })
+    .subscribe(async state => {
+      if (state === "SUBSCRIBED") {
+        await presenceChannel.track({
+          online_at: new Date().toISOString()
+        });
+      }
+    });
+}
+
+$("logoutBtn").onclick = async () => {
+  if (!confirm("Sign out from this device?")) return;
+
+  await db.auth.signOut();
+  location.reload();
+};
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.onclick = () => openPage(button.dataset.page);
+});
+
+$("backBtn").onclick = async () => {
+  await stopGameConnection();
+
+  if (messageChannel) {
+    await db.removeChannel(messageChannel);
+    messageChannel = null;
+  }
+
+  show("home");
+};
+
+async function openPage(page) {
+  if (!await requireChat()) return;
+
+  await stopGameConnection();
+
+  currentPage = page;
+  $("pageTitle").textContent = pageNames[page];
+
+  show("page");
+
+  $("pageBody").innerHTML =
+    "<p class='muted'>Loading…</p>";
+
+  if (page === "chat") return renderChat();
+  if (page === "date") return renderDate();
+  if (page === "arcade") return renderArcade();
+
+  return renderShared(page);
+}
+
+/* CHAT */
+
+async function renderChat() {
+  const body = $("pageBody");
+
+  body.innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <b>Our chat</b>
+      <span class="muted small">Shared messages</span>
+    </div>
+
+    <div id="chatMessages" class="chatbox"
+      style="margin-top:12px"></div>
+
+    <div class="composer">
+      <input id="messageInput"
+        placeholder="Write a message…"
+        maxlength="3000">
+
+      <button id="sendBtn">Send</button>
+
+      <label class="secondary"
+        style="padding:11px;border-radius:14px;cursor:pointer">
+        📷
+        <input id="imageInput"
+          type="file" accept="image/*" hidden>
+      </label>
+    </div>
+  `;
+
+  await loadMessages();
+
+  $("sendBtn").onclick = sendMessage;
+
+  $("messageInput").onkeydown = e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  $("imageInput").onchange = uploadImage;
+
+  if (messageChannel) {
+    await db.removeChannel(messageChannel);
+  }
+
+  messageChannel = db.channel("messages-" + chatId)
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "messages",
+      filter: "chat_id=eq." + chatId
+    }, payload => {
+      if (payload.eventType === "INSERT") {
+        appendMessage(payload.new);
+      }
+
+      if (payload.eventType === "DELETE") {
+        document
+          .querySelector('[data-mid="' + payload.old.id + '"]')
+          ?.remove();
+      }
+    })
+    .subscribe();
+}
+
+async function loadMessages() {
+  const { data, error } = await db
+    .from("messages")
+    .select("*")
+    .eq("chat_id", chatId)
+    .order("created_at", { ascending: true })
+    .limit(150);
+
+  if (error) {
+    $("chatMessages").textContent = error.message;
+    return;
+  }
+
+  $("chatMessages").innerHTML = "";
+
+  (data || []).forEach(appendMessage);
+
+  $("chatMessages").scrollTop =
+    $("chatMessages").scrollHeight;
+}
+
+function appendMessage(m) {
+  const box = $("chatMessages");
+
+  if (!box || !m ||
+      box.querySelector('[data-mid="' + m.id + '"]')) return;
+
+  const mine = m.sender_id === user.id;
+  const div = document.createElement("div");
+
+  div.className = "msg" + (mine ? " mine" : "");
+  div.dataset.mid = m.id;
+
+  const content = document.createElement("div");
+  content.textContent = m.content || "";
+  div.appendChild(content);
+
+  if (m.message_type === "image" && m.image_path) {
+    db.storage.from("chat-images")
+      .createSignedUrl(m.image_path, 3600)
+      .then(({ data }) => {
+        if (data?.signedUrl) {
+          const img = document.createElement("img");
+          img.src = data.signedUrl;
+          img.alt = "Shared photo";
+          div.prepend(img);
+        }
+      });
+  }
+
+  const small = document.createElement("small");
+
+  small.textContent =
+    (mine ? "You" : "Them") + " · " +
+    new Date(m.created_at || Date.now())
+      .toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+  div.appendChild(small);
+
+  if (mine) {
+    const del = document.createElement("button");
+
+    del.className = "danger small";
+    del.textContent = "Delete";
+    del.style.cssText =
+      "padding:4px 8px;margin-top:5px;font-size:11px";
+
+    del.onclick = () => deleteMessage(m.id);
+
+    div.appendChild(del);
+  }
+
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = $("messageInput");
+  const text = input?.value.trim();
+
+  if (!text) return;
+
+  $("sendBtn").disabled = true;
+
+  const { error } = await db
+    .from("messages")
+    .insert({
+      chat_id: chatId,
+      sender_id: user.id,
+      content: text,
+      message_type: "text"
+    });
+
+  $("sendBtn").disabled = false;
+
+  if (error) {
+    alert("Message not sent: " + error.message);
+    return;
+  }
+
+  input.value = "";
+}
+
+async function uploadImage(e) {
+  const file = e.target.files?.[0];
+
+  if (!file) return;
+
+  if (file.size > 12 * 1024 * 1024) {
+    alert("Choose an image smaller than 12 MB.");
+    e.target.value = "";
+    return;
+  }
+
+  const path =
+    `${chatId}/${user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+  const { error: uploadError } = await db.storage
+    .from("chat-images")
+    .upload(path, file);
+
+  if (uploadError) {
+    alert(uploadError.message);
+    e.target.value = "";
+    return;
+  }
+
+  const { error } = await db
+    .from("messages")
+    .insert({
+      chat_id: chatId,
+      sender_id: user.id,
+      content: "",
+      message_type: "image",
+      image_path: path
+    });
+
+  if (error) alert(error.message);
+
+  e.target.value = "";
+}
+
+async function deleteMessage(id) {
+  if (!confirm("Delete this message?")) return;
+
+  const { error } = await db
+    .from("messages")
+    .delete()
+    .eq("id", id)
+    .eq("sender_id", user.id);
+
+  if (error) {
+    alert(error.message);
+  } else {
+    document
+      .querySelector('[data-mid="' + id + '"]')
+      ?.remove();
+  }
+}
+
+/* SHARED CONTENT */
+
+function getSpotifyEmbed(link) {
+  try {
+    const url = new URL(link.trim());
+
+    if (url.hostname !== "open.spotify.com") return null;
+
+    const parts = url.pathname.split("/").filter(Boolean);
+
+    const allowed = [
+      "track", "album", "playlist", "episode", "show"
+    ];
+
+    if (!allowed.includes(parts[0]) || !parts[1]) return null;
+    if (!/^[a-zA-Z0-9]+$/.test(parts[1])) return null;
+
+    return `https://open.spotify.com/embed/${parts[0]}/${parts[1]}`;
+  } catch {
+    return null;
+  }
+}
+
+async function renderShared(page) {
+  const body = $("pageBody");
+
+  body.innerHTML = `
+    <h3>Add to ${pageNames[page]}</h3>
+
+    <input id="itemTitle" placeholder="Title">
+
+    <textarea id="itemContent"
+      placeholder="${
+        page === "songs"
+          ? "Paste Spotify song, album or playlist link…"
+          : page === "gallery"
+          ? "Photo description or image link…"
+          : "Write something to keep…"
+      }"></textarea>
+
+    <div class="actions">
+      <button id="addItem">Save</button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid #eee;margin:20px 0">
+
+    <div id="items" class="list">Loading…</div>
+  `;
+
+  $("addItem").onclick = async () => {
+    const title = $("itemTitle").value.trim();
+    const content = $("itemContent").value.trim();
+
+    if (!title && !content) {
+      alert("Add a title or some text first.");
+      return;
+    }
+
+    if (page === "songs" && content &&
+        !getSpotifyEmbed(content)) {
+      alert("Please paste a valid Spotify link.");
+      return;
+    }
+
+    const { error } = await db
+      .from("shared_items")
+      .insert({
+        chat_id: chatId,
+        user_id: user.id,
+        item_type: types[page],
+        title,
+        content
+      });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    $("itemTitle").value = "";
+    $("itemContent").value = "";
+
+    await loadShared(page);
+  };
+
+  await loadShared(page);
+}
+
+async function loadShared(page) {
+  const { data, error } = await db
+    .from("shared_items")
+    .select("*")
+    .eq("chat_id", chatId)
+    .eq("item_type", types[page])
+    .order("created_at", { ascending: false });
+
+  const el = $("items");
+
+  if (!el) return;
+
+  if (error) {
+    el.textContent = "Could not load: " + error.message;
+    return;
+  }
+
+  el.innerHTML = "";
+
+  if (!data?.length) {
+    el.innerHTML =
+      "<p class='muted'>Nothing here yet. Add your first memory together ♡</p>";
+    return;
+  }
+
+  data.forEach(item => {
+    const div = document.createElement("article");
+    div.className = "item";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title || "Untitled";
+    div.appendChild(title);
+
+    if (page === "songs" &&
+        getSpotifyEmbed(item.content || "")) {
+      const iframe = document.createElement("iframe");
+
+      iframe.className = "spotify-player";
+      iframe.src = getSpotifyEmbed(item.content);
+      iframe.height = "152";
+      iframe.allow =
+        "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      iframe.loading = "lazy";
+
+      div.appendChild(iframe);
+    } else {
+      const p = document.createElement("p");
+      p.textContent = item.content || "";
+      div.appendChild(p);
+    }
+
+    const date = document.createElement("div");
+    date.className = "muted small";
+    date.style.marginTop = "8px";
+    date.textContent = new Date(item.created_at).toLocaleString();
+
+    div.appendChild(date);
+
+    if (item.user_id === user.id) {
+      const button = document.createElement("button");
+
+      button.className = "danger small";
+      button.textContent = "Delete";
+      button.style.marginTop = "9px";
+
+      button.onclick = async () => {
+        if (!confirm("Delete this item?")) return;
+
+        const { error } = await db
+          .from("shared_items")
+          .delete()
+          .eq("id", item.id)
+          .eq("user_id", user.id);
+
+        if (error) alert(error.message);
+        else loadShared(page);
+      };
+
+      div.appendChild(button);
+    }
+
+    el.appendChild(div);
+  });
+}
+
+/* OUR DATE */
+
+async function renderDate() {
+  const body = $("pageBody");
+
+  const { data, error } = await db
+    .from("shared_items")
+    .select("*")
+    .eq("chat_id", chatId)
+    .eq("item_type", "date")
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  if (error) {
+    body.textContent = error.message;
+    return;
+  }
+
+  const current = data?.[0];
+
+  body.innerHTML = `
+    <h3>Plan a day together ♡</h3>
+
+    <label>Date</label>
+    <input id="dateValue" type="date"
+      value="${safe(current?.content || "")}">
+
+    <label>Our plan</label>
+    <textarea id="dateNote"
+      placeholder="Where shall we go?">${safe(current?.title || "")}</textarea>
+
+    <div class="actions">
+      <button id="saveDate">Save our date</button>
+    </div>
+
+    <p class="muted small">
+      Both of you can see the saved plan.
+    </p>
+  `;
+
+  $("saveDate").onclick = async () => {
+    const date = $("dateValue").value;
+    const title = $("dateNote").value.trim();
+
+    if (!date && !title) {
+      alert("Add a date or plan.");
+      return;
+    }
+
+    const { error: deleteError } = await db
+      .from("shared_items")
+      .delete()
+      .eq("chat_id", chatId)
+      .eq("item_type", "date");
+
+    if (deleteError) {
+      alert(deleteError.message);
+      return;
+    }
+
+    const { error: insertError } = await db
+      .from("shared_items")
+      .insert({
+        chat_id: chatId,
+        user_id: user.id,
+        item_type: "date",
+        title,
+        content: date
+      });
+
+    if (insertError) {
+      alert(insertError.message);
+    } else {
+      alert("Our date was saved ♡");
+    }
+  };
+}
+
+/* PROFILE */
+
+$("profileBtn").onclick = () => {
+  $("profileName").value = profile?.display_name || "";
+  $("profileModal").classList.remove("hidden");
+};
+
+$("closeProfile").onclick = () => {
+  $("profileModal").classList.add("hidden");
+};
+
+$("saveProfile").onclick = async () => {
+  try {
+    let avatar = profile?.avatar_url || null;
+    const file = $("avatarFile").files?.[0];
+
+    if (file) {
+      const ext = (file.name.split(".").pop() || "jpg")
+        .replace(/[^a-z0-9]/gi, "");
+
+      const path =
+        `${user.id}/avatar-${Date.now()}.${ext}`;
+
+      const { error } = await db.storage
+        .from("chat-avatars")
+        .upload(path, file, { upsert: true });
+
+      if (error) throw error;
+
+      avatar = db.storage
+        .from("chat-avatars")
+        .getPublicUrl(path).data.publicUrl;
+    }
+
+    await saveProfileRecord(
+      $("profileName").value.trim() || "Me",
+      avatar
+    );
+
+    $("profileModal").classList.add("hidden");
+    alert("Profile saved ♡");
+
+  } catch (e) {
+    alert("Could not save profile: " + e.message);
+  }
+};
+/* ================================
+   YOU & ME ARCADE
+   ONLINE MULTIPLAYER GAMES
+================================ */
+
+const GAME_NAMES = {
+  xo: "Tic Tac Toe",
+  racing: "Mini Racing",
+  puzzle: "Puzzle Challenge",
+  memory: "Memory Match",
+  quiz: "Love Quiz",
+  bubble: "Bubble Shooter",
+  darts: "Darts",
+  hockey: "Air Hockey"
+};
+
+function makeInviteCode() {
+  return Math.random().toString(36).substring(2, 8).toUpperCase();
+}
+
+async function stopGameConnection() {
+  if (gameChannel) {
+    await db.removeChannel(gameChannel);
+    gameChannel = null;
+  }
+
+  if (gamePoll) {
+    clearInterval(gamePoll);
+    gamePoll = null;
+  }
+
+  activeGameSession = null;
+  gameBusy = false;
+}
+
+function renderArcade() {
+  $("pageBody").innerHTML = `
+    <div class="arcade-header">
+      <h2>🎮 Our Arcade</h2>
+      <p class="muted">Play together, wherever you are ♡</p>
+    </div>
+
+    <div class="card" style="padding:16px;margin:15px 0">
+      <h3>Create a game room</h3>
+
+      <select id="gameSelect">
+        ${Object.entries(GAME_NAMES).map(([key, name]) =>
+          `<option value="${key}">${name}</option>`
+        ).join("")}
+      </select>
+
+      <button id="createGameBtn" style="width:100%;margin-top:10px">
+        Create room
+      </button>
+    </div>
+
+    <div class="card" style="padding:16px;margin:15px 0">
+      <h3>Join a room</h3>
+
+      <input id="joinGameCode"
+        placeholder="Enter invite code"
+        maxlength="10"
+        style="text-transform:uppercase">
+
+      <button id="joinGameBtn" style="width:100%;margin-top:10px">
+        Join game
+      </button>
+    </div>
+
+    <div id="gameScreen"></div>
+  `;
+
+  $("createGameBtn").onclick = createOnlineGameRoom;
+  $("joinGameBtn").onclick = joinOnlineGameRoom;
+}
+
+function initialGameState(game) {
+  if (game === "xo") {
+    return {
+      board: Array(9).fill(""),
+      turn: 1,
+      winner: null
+    };
+  }
+
+  if (game === "racing") {
+    return {
+      scores: [0, 0],
+      turn: 1,
+      winner: null,
+      target: 10
+    };
+  }
+
+  if (game === "puzzle") {
+    const board = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+
+    // Shuffle by making legal moves from the solved board.
+    let empty = 8;
+    let previous = -1;
+
+    for (let i = 0; i < 100; i++) {
+      const possible = [
+        empty - 3,
+        empty + 3,
+        empty % 3 > 0 ? empty - 1 : -1,
+        empty % 3 < 2 ? empty + 1 : -1
+      ].filter(n =>
+        n >= 0 && n < 9 && n !== previous
+      );
+
+      const next =
+        possible[Math.floor(Math.random() * possible.length)];
+
+      [board[empty], board[next]] =
+        [board[next], board[empty]];
+
+      previous = empty;
+      empty = next;
+    }
+
+    return {
+      board,
+      turn: 1,
+      winner: null
+    };
+  }
+
+  if (game === "memory") {
+    const cards = [
+      "🌸", "🌸", "❤️", "❤️",
+      "⭐", "⭐", "🌙", "🌙",
+      "🦋", "🦋", "🍓", "🍓"
+    ];
+
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+
+    return {
+      cards,
+      opened: [],
+      matched: [],
+      scores: [0, 0],
+      turn: 1,
+      winner: null
+    };
+  }
+
+  if (game === "quiz") {
+    return {
+      question: 0,
+      answers: {},
+      scores: [0, 0],
+      turn: 1,
+      winner: null
+    };
+  }
+
+  if (game === "bubble") {
+    return {
+      scores: [0, 0],
+      turn: 1,
+      winner: null,
+      target: 5
+    };
+  }
+
+  if (game === "darts") {
+    return {
+      scores: [0, 0],
+      turn: 1,
+      winner: null,
+      target: 30
+    };
+  }
+
+  if (game === "hockey") {
+    return {
+      scores: [0, 0],
+      turn: 1,
+      winner: null,
+      target: 5
+    };
+  }
+
+  return {};
+}
+
+async function createOnlineGameRoom() {
+  const game = $("gameSelect").value;
+
+  $("createGameBtn").disabled = true;
+
+  try {
+    const { data, error } = await db
+      .from("game_sessions")
+      .insert({
+        chat_id: chatId,
+        game,
+        invite_code: makeInviteCode(),
+        created_by: user.id,
+        game_state: initialGameState(game),
+        status: "waiting"
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    await openOnlineGame(data);
+
+  } catch (e) {
+    alert("Could not create room: " + e.message);
+  }
+
+  $("createGameBtn").disabled = false;
+}
+
+async function joinOnlineGameRoom() {
+  const code = $("joinGameCode").value.trim().toUpperCase();
+
+  if (!code) {
+    alert("Enter an invite code.");
+    return;
+  }
+
+  $("joinGameBtn").disabled = true;
+
+  try {
+    const { data: session, error } = await db
+      .from("game_sessions")
+      .select("*")
+      .eq("invite_code", code)
+      .eq("chat_id", chatId)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!session) throw new Error("Room not found.");
+    if (session.created_by === user.id) {
+      throw new Error("You created this room. Share the code with the other player.");
+    }
+    if (session.player_two && session.player_two !== user.id) {
+      throw new Error("This room is already full.");
+    }
+    if (session.status === "finished") {
+      throw new Error("This game has already finished.");
+    }
+
+    if (!session.player_two) {
+      const { data: updated, error: updateError } = await db
+        .from("game_sessions")
+        .update({
+          player_two: user.id,
+          status: "playing",
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", session.id)
+        .is("player_two", null)
+        .select()
+        .maybeSingle();
+
+      if (updateError) throw updateError;
+
+      if (!updated) {
+        throw new Error("Someone else joined this room first. Try another room.");
+      }
+
+      await openOnlineGame(updated);
+    } else {
+      if (session.player_two !== user.id) {
+        throw new Error("This room is already full.");
+      }
+
+      await openOnlineGame(session);
+    }
+
+  } catch (e) {
+    alert("Could not join: " + e.message);
+  }
+
+  $("joinGameBtn").disabled = false;
+}
+
+function myPlayerNumber() {
+  if (!activeGameSession) return 0;
+
+  if (activeGameSession.created_by === user.id) return 1;
+  if (activeGameSession.player_two === user.id) return 2;
+
+  return 0;
+}
+
+async function openOnlineGame(session) {
+  await stopGameConnection();
+
+  activeGameSession = session;
+
+  showOnlineGame();
+
+  gameChannel = db
+    .channel("game-" + session.id)
+    .on("postgres_changes", {
+      event: "UPDATE",
+      schema: "public",
+      table: "game_sessions",
+      filter: "id=eq." + session.id
+    }, payload => {
+      if (!activeGameSession) return;
+
+      activeGameSession = payload.new;
+      showOnlineGame();
+    })
+    .subscribe();
+
+  gamePoll = setInterval(async () => {
+    if (!activeGameSession || gameBusy) return;
+
+    const { data, error } = await db
+      .from("game_sessions")
+      .select("*")
+      .eq("id", session.id)
+      .maybeSingle();
+
+    if (!error && data) {
+      activeGameSession = data;
+      showOnlineGame();
+    }
+  }, 2500);
+}
+
+function showOnlineGame() {
+  const s = activeGameSession;
+  const screen = $("gameScreen");
+
+  if (!s || !screen) return;
+
+  const code = safe(s.invite_code);
+  const gameName = GAME_NAMES[s.game] || s.game;
+
+  screen.innerHTML = `
+    <div class="card" style="padding:16px;margin-top:15px">
+      <div class="row" style="justify-content:space-between">
+        <h3>${safe(gameName)}</h3>
+        <button id="leaveGameBtn" class="secondary">Leave</button>
+      </div>
+
+      <p class="muted small">
+        Room code:
+        <b style="letter-spacing:2px">${code}</b>
+      </p>
+
+      <div id="onlineGameContent"></div>
+    </div>
+  `;
+
+  $("leaveGameBtn").onclick = async () => {
+    await stopGameConnection();
+    renderArcade();
+  };
+
+  renderOnlineGameContent();
+}
+
+function onlineQuizQuestions() {
+  return [
+    {
+      q: "What's the best thing about spending time together?",
+      a: ["The memories", "The conversations", "Everything"],
+      correct: 2
+    },
+    {
+      q: "Choose a perfect date:",
+      a: ["A walk together", "A movie night", "A little adventure"],
+      correct: 0
+    },
+    {
+      q: "What makes a memory special?",
+      a: ["The place", "The person", "The photos"],
+      correct: 1
+    },
+    {
+      q: "Pick a symbol for our shared space:",
+      a: ["❤️", "🌙", "🌸"],
+      correct: 0
+    },
+    {
+      q: "What's more important?",
+      a: ["Listening", "Laughing", "Both"],
+      correct: 2
+    }
+  ];
+}
+
+function renderOnlineGameContent() {
+  const s = activeGameSession;
+  const el = $("onlineGameContent");
+
+  if (!s || !el) return;
+
+  const state = s.game_state || {};
+  const player = myPlayerNumber();
+
+  if (!s.player_two) {
+    el.innerHTML = `
+      <p>Waiting for the second player…</p>
+      <p class="muted small">
+        Send the room code to the other player.
+      </p>
+    `;
+    return;
+  }
+
+  if (state.winner) {
+    el.innerHTML = `
+      <h2 style="text-align:center">
+        ${state.winner === "draw"
+          ? "It's a draw! 🤝"
+          : state.winner === player
+            ? "You win! 🎉"
+            : "The other player wins! ❤️"}
+      </h2>
+
+      <p style="text-align:center">Game over.</p>
+
+      <button id="restartGameBtn" style="width:100%">
+        Play again
+      </button>
+    `;
+
+    $("restartGameBtn").onclick = () =>
+      updateOnlineState(initialGameState(s.game));
+
+    return;
+  }
+
+  const turnText = state.turn === player
+    ? "Your turn!"
+    : "Waiting for the other player…";
+
+  let html = `
+    <p class="muted" style="text-align:center">
+      ${turnText}
+    </p>
+  `;
+
+  if (s.game === "xo") {
+    html += `
+      <div class="game-grid xo-grid">
+        ${state.board.map((v, i) => `
+          <button class="game-cell"
+            data-xo="${i}"
+            ${v || state.turn !== player ? "disabled" : ""}>
+            ${safe(v)}
+          </button>
+        `).join("")}
+      </div>
+    `;
+
+  } else if (s.game === "racing") {
+    html += `
+      <h3>🏎️ Mini Racing</h3>
+      <p>You: ${state.scores[0]} / ${state.target}</p>
+      <p>Opponent: ${state.scores[1]} / ${state.target}</p>
+      <button id="raceMove" ${state.turn !== player ? "disabled" : ""}>
+        🚗 Move forward!
+      </button>
+    `;
+
+  } else if (s.game === "puzzle") {
+    html += `
+      <h3>🧩 Sliding Puzzle</h3>
+      <div class="game-grid puzzle-grid">
+        ${state.board.map((v, i) => `
+          <button class="game-cell"
+            data-puzzle="${i}"
+            ${!v || state.turn !== player ? "disabled" : ""}>
+            ${v || ""}
+          </button>
+        `).join("")}
+      </div>
+      <p class="muted small">Arrange the numbers from 1 to 8.</p>
+    `;
+
+  } else if (s.game === "memory") {
+    html += `
+      <h3>🃏 Memory Match</h3>
+      <p>You: ${state.scores[0]} pairs · Opponent: ${state.scores[1]} pairs</p>
+      <div class="game-grid memory-grid">
+        ${state.cards.map((card, i) => {
+          const visible =
+            state.opened.includes(i) ||
+            state.matched.includes(i);
+
+          return `
+            <button class="game-cell"
+              data-memory="${i}"
+              ${visible || state.turn !== player ? "disabled" : ""}>
+              ${visible ? safe(card) : "?"}
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+  } else if (s.game === "quiz") {
+    const questions = onlineQuizQuestions();
+    const q = questions[state.question];
+
+    if (!q) {
+      html += `
+        <h3>Quiz finished!</h3>
+        <p>You: ${state.scores[0]} points</p>
+        <p>Opponent: ${state.scores[1]} points</p>
+      `;
+    } else {
+      const answered = state.answers?.[player];
+
+      html += `
+        <h3>Question ${state.question + 1} of ${questions.length}</h3>
+        <h2>${safe(q.q)}</h2>
+
+        ${q.a.map((answer, i) => `
+          <button class="quiz-answer"
+            data-answer="${i}"
+            ${answered !== undefined ? "disabled" : ""}>
+            ${safe(answer)}
+          </button>
+        `).join("")}
+
+        <p class="muted">
+          ${answered !== undefined
+            ? "Answer submitted. Waiting for the other player…"
+            : "Choose your answer."}
+        </p>
+
+        <p>You: ${state.scores[0]} · Opponent: ${state.scores[1]}</p>
+      `;
+    }
+
+  } else if (s.game === "bubble") {
+    html += `
+      <h3>🫧 Bubble Shooter</h3>
+      <p>You: ${state.scores[0]} / ${state.target}</p>
+      <p>Opponent: ${state.scores[1]} / ${state.target}</p>
+      <div class="bubble-area">
+        ${Array.from({ length: 9 }, (_, i) => `
+          <button class="bubble-button"
+            data-bubble="${i}"
+            ${state.turn !== player ? "disabled" : ""}>
+            🫧
+          </button>
+        `).join("")}
+      </div>
+      <p class="muted small">Tap a bubble on your turn to score.</p>
+    `;
+
+  } else if (s.game === "darts") {
+    html += `
+      <h3>🎯 Darts</h3>
+      <p>You: ${state.scores[0]} / ${state.target}</p>
+      <p>Opponent: ${state.scores[1]} / ${state.target}</p>
+      <p>Choose your score:</p>
+      <div class="row">
+        ${[1, 3, 5, 10].map(n => `
+          <button data-dart="${n}"
+            ${state.turn !== player ? "disabled" : ""}>
+            ${n}
+          </button>
+        `).join("")}
+      </div>
+    `;
+
+  } else if (s.game === "hockey") {
+    html += `
+      <h3>🏒 Air Hockey</h3>
+      <p>You: ${state.scores[0]} / ${state.target}</p>
+      <p>Opponent: ${state.scores[1]} / ${state.target}</p>
+      <button id="hockeyShoot"
+        ${state.turn !== player ? "disabled" : ""}>
+        🏒 Shoot!
+      </button>
+    `;
+  }
+
+  el.innerHTML = html;
+  bindOnlineGameControls();
+}
+
+async function updateOnlineState(newState) {
+  if (!activeGameSession || gameBusy) return;
+
+  gameBusy = true;
+
+  const old = activeGameSession;
+
+  try {
+    const { data, error } = await db.rpc("update_game_state", {
+      p_game_id: old.id,
+      p_game_state: newState,
+      p_updated_at: old.updated_at
+    });
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      const { data: latest, error: readError } = await db
+        .from("game_sessions")
+        .select("*")
+        .eq("id", old.id)
+        .single();
+
+      if (readError) throw readError;
+
+      activeGameSession = latest;
+      showOnlineGame();
+      return;
+    }
+
+    activeGameSession = data[0];
+    showOnlineGame();
+
+  } catch (e) {
+    console.error(e);
+    alert("Game update failed. Please try again.");
+
+    const { data } = await db
+      .from("game_sessions")
+      .select("*")
+      .eq("id", old.id)
+      .maybeSingle();
+
+    if (data) {
+      activeGameSession = data;
+      showOnlineGame();
+    }
+
+  } finally {
+    gameBusy = false;
+  }
+}
+
+function checkXOWinner(board) {
+  const lines = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+
+  for (const [a, b, c] of lines) {
+    if (board[a] &&
+        board[a] === board[b] &&
+        board[a] === board[c]) {
+      return board[a] === "X" ? 1 : 2;
+    }
+  }
+
+  return board.every(Boolean) ? "draw" : null;
+}
+
+function bindOnlineGameControls() {
+  const s = activeGameSession;
+  if (!s) return;
+
+  const state = s.game_state || {};
+  const player = myPlayerNumber();
+
+  document.querySelectorAll("[data-xo]").forEach(button => {
+    button.onclick = async () => {
+      if (state.turn !== player || state.winner) return;
+
+      const index = Number(button.dataset.xo);
+      if (state.board[index]) return;
+
+      const board = [...state.board];
+      board[index] = player === 1 ? "X" : "O";
+
+      const winner = checkXOWinner(board);
+
+      await updateOnlineState({
+        ...state,
+        board,
+        winner,
+        turn: player === 1 ? 2 : 1
+      });
+    };
+  });
+
+  const race = $("raceMove");
+
+  if (race) {
+    race.onclick = () => {
+      const scores = [...state.scores];
+      scores[player - 1]++;
+
+      const winner = scores[player - 1] >= state.target
+        ? player
+        : null;
+
+      updateOnlineState({
+        ...state,
+        scores,
+        winner,
+        turn: player === 1 ? 2 : 1
+      });
+    };
+  }
+
+  document.querySelectorAll("[data-puzzle]").forEach(button => {
+    button.onclick = () => {
+      if (state.turn !== player) return;
+
+      const index = Number(button.dataset.puzzle);
+      const empty = state.board.indexOf(0);
+
+      const adjacent =
+        Math.abs(Math.floor(index / 3) - Math.floor(empty / 3)) +
+        Math.abs(index % 3 - empty % 3) === 1;
+
+      if (!adjacent) return;
+
+      const board = [...state.board];
+
+      [board[index], board[empty]] =
+        [board[empty], board[index]];
+
+      const solved = board.every((v, i) =>
+        v === (i === 8 ? 0 : i + 1)
+      );
+
+      updateOnlineState({
+        ...state,
+        board,
+        winner: solved ? player : null,
+        turn: player === 1 ? 2 : 1
+      });
+    };
+  });
+
+  document.querySelectorAll("[data-memory]").forEach(button => {
+    button.onclick = async () => {
+      if (state.turn !== player) return;
+
+      const index = Number(button.dataset.memory);
+
+      if (state.opened.includes(index) ||
+          state.matched.includes(index)) return;
+
+      let opened = [...state.opened, index];
+      let matched = [...state.matched];
+      let scores = [...state.scores];
+      let turn = player === 1 ? 2 : 1;
+
+      if (opened.length === 2) {
+        const [a, b] = opened;
+
+        if (state.cards[a] === state.cards[b]) {
+          matched.push(a, b);
+          scores[player - 1]++;
+          turn = player;
+        }
+
+        opened = [];
+      }
+
+      const winner = matched.length === state.cards.length
+        ? (scores[0] === scores[1]
+          ? "draw"
+          : scores[0] > scores[1] ? 1 : 2)
+        : null;
+
+      await updateOnlineState({
+        ...state,
+        opened,
+        matched,
+        scores,
+        turn,
+        winner
+      });
+    };
+  });
+
+  document.querySelectorAll("[data-answer]").forEach(button => {
+    button.onclick = async () => {
+      if (state.answers?.[player] !== undefined) return;
+
+      const answer = Number(button.dataset.answer);
+      const answers = { ...(state.answers || {}) };
+
+      answers[player] = answer;
+
+      const questions = onlineQuizQuestions();
+      const q = questions[state.question];
+
+      if (answers[1] !== undefined &&
+          answers[2] !== undefined) {
+        const scores = [...state.scores];
+
+        if (answers[1] === q.correct) scores[0]++;
+        if (answers[2] === q.correct) scores[1]++;
+
+        const nextQuestion = state.question + 1;
+
+        const winner = nextQuestion >= questions.length
+          ? (scores[0] === scores[1]
+            ? "draw"
+            : scores[0] > scores[1] ? 1 : 2)
+          : null;
+
+        await updateOnlineState({
+          ...state,
+          question: nextQuestion,
+          answers: {},
+          scores,
+          winner,
+          turn: 1
+        });
+      } else {
+        await updateOnlineState({
+          ...state,
+          answers
+        });
+      }
+    };
+  });
+
+  document.querySelectorAll("[data-bubble]").forEach(button => {
+    button.onclick = () => {
+      const scores = [...state.scores];
+      scores[player - 1]++;
+
+      const winner = scores[player - 1] >= state.target
+        ? player
+        : null;
+
+      updateOnlineState({
+        ...state,
+        scores,
+        winner,
+        turn: player === 1 ? 2 : 1
+      });
+    };
+  });
+
+  document.querySelectorAll("[data-dart]").forEach(button => {
+    button.onclick = () => {
+      const points = Number(button.dataset.dart);
+      const scores = [...state.scores];
+
+      scores[player - 1] += points;
+
+      const winner = scores[player - 1] >= state.target
+        ? player
+        : null;
+
+      updateOnlineState({
+        ...state,
+        scores,
+        winner,
+        turn: player === 1 ? 2 : 1
+      });
+    };
+  });
+
+  const hockey = $("hockeyShoot");
+
+  if (hockey) {
+    hockey.onclick = () => {
+      const scores = [...state.scores];
+      scores[player - 1]++;
+
+      const winner = scores[player - 1] >= state.target
+        ? player
+        : null;
+
+      updateOnlineState({
+        ...state,
+        scores,
+        winner,
+        turn: player === 1 ? 2 : 1
+      });
+    };
+  }
+}
+
+/* START APP */
+
+init();
+
+</script>
+</body>
+</html>
